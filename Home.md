@@ -251,18 +251,15 @@ essential.
 Fortunately, the Transport Layer Security (TLS) protocol provides
 authentication and message integrity, solving these issues neatly.
 However, because client authentication is not widely used e.g. by Web
-browsers, a relay node should not rely on it.  Instead, the client
-must present an authorization message to the relay node prior to
-sending any other packets.  This message must be signed using a
+browsers, a relay node should not rely on it.  Instead, the node may require an authorization message from the client prior to accepting any packets.  This message must be signed using a
 private key corresponding to a public key trusted by the node for this
-purpose and may contain a list of permissions granted to and quotas
+purpose and specifies a list of applicable nodes (which must include the node to which it is presented to be considered valid), an expiration timestamp, and a list of permissions granted to and quotas
 imposed on the presenting client.  Thus, the node need not maintain a
 list of per-user permissions and quotas locally; it need only verify
 that a trusted authentication service has authorized the client as
-specified in the message. 
+specified in the message.
 
-(todo: specify permission and quota format, including interval of
-validity, etc.)
+(todo: specify permission message format)
 
 #### State Encryption/Decryption Layer
 
