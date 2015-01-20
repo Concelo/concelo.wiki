@@ -113,7 +113,6 @@ highest:
   * `State encryption/decryption`: a library and protocol for end-to-end
     encryption of content and application state
 
-
   * `Serialization`: a library and protocol for serializing and deserializing updates to published data structures
 
   * `Application`: logic and user interface for accessing and
@@ -123,7 +122,7 @@ highest:
 
 This layer is responsible for fragmenting atomic elements of content (called chunks) produced by the synchronization layer so that they can be sent via a datagram transport such as UDP.  This layer may also be useful for multiplexing multiple data sources via a single stream transport, allowing the content to be fragmented and interleaved so that larger, less urgent messages do not block smaller, more urgent ones unnecessarily.  Each fragment includes the identifier of the chunk it is a part of, plus two numbers encoded using base-128 varint encoding which represent the total size of the chunk and the offset in bytes of the current fragment
 
-Relay nodes (discussed below) may wish to pass fragments on to subscribers as they are received rather than wait until all fragments for a chunk have arrived and the chunk has been published to a channel.  However, this optimization should not interfere with or take priority over chunks which have been published.  Finally, node that the fragmentation needs of the incoming (i.e. publisher) stream may differ from those of the outgoing (i.e. subscriber) stream, such that the content may need to be defragmented and refragmented before being passed along.
+Relay nodes (discussed below) may wish to pass fragments on to subscribers as they are received rather than wait until all fragments for a chunk have arrived and the chunk has been published to a channel.  However, this optimization should not take priority over chunks which have been published.  Finally, node that the fragmentation needs of the incoming (i.e. publisher) stream may differ from those of the outgoing (i.e. subscriber) stream, such that the content may need to be defragmented and refragmented before being passed along.
 
 #### State Synchronization Layer
 
