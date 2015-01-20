@@ -142,11 +142,6 @@ dependency relationships are immutable.  Two chunks may have identical
 content and dependencies but different identifiers, but no two chunks
 with different content or dependencies may share an identifier.
 
-(todo: Is the immutability of chunks and dependencies going to be a
-problem for some applications, e.g. ones that want to rearrange
-dependency relationships without resending the content?  If so, we
-could make the chunk content and graph structure independent.  We need to make sure unauthorized publishers can’t make any changes to content or structure.)
-
 In order to share content with subscribers, a publisher may define one
 or more channels, each of which has its own unique identifier and
 which may be declared to point to a chunk via its identifier.  This identifier is also up to 256 bits in length, and should be non-zero.  The
