@@ -101,7 +101,7 @@ applications.
 Design
 ------
 
-Concelo's design consists of four layers, listed below from lowest to
+Concelo's design consists of five layers, listed below from lowest to
 highest:
 
   * `Fragmentation`: a system and protocol for dividing atomic elements of content into fragments appropriate for the network link and re-assembling them on the remote peer.
