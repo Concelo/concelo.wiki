@@ -104,7 +104,7 @@ Design
 Concelo's design consists of four layers, listed below from lowest to
 highest:
 
-  * `Fragmentation`: a system and protocol for synchronizing individual chunks
+  * `Fragmentation`: a system and protocol for dividing atomic elements of content into fragments appropriate for the network link and re-assembling them on the remote peer.
 
   * `State synchronization`: a system and protocol for keeping
     subscribers in sync with published content without allowing
@@ -118,6 +118,12 @@ highest:
 
   * `Application`: logic and user interface for accessing and
     modifying content
+
+#### Fragmentation Layer
+
+This layer is responsible for fragmenting atomic elements of content (called chunks) produced by the synchronization layer so that they can be sent via a datagram transport such as UDP.  This layer may also be useful for multiplexing multiple data sources via a single stream transport, allowing the content to be fragmented and interleaved so that larger, less urgent messages do not block smaller, more urgent ones unnecessarily.  Each fragment includes the identifier of the chunk it is a part of, plus two numbers encoded using base-128 varint encoding which represent the total size of the chunk and the offset in bytes of the current fragment
+
+Relay nodes (discussed below) may wish to pass fragments on to subscribers as they are received rather than wait until all fragments for a chunk have arrived and the chunk has been published to a channel.  However, this optimization should not interfere with or take priority over chunks which have been published.  Finally, node that the fragmentation needs of the incoming (i.e. publisher) stream may differ from those of the outgoing (i.e. subscriber) stream, such that the content may need to be defragmented and refragmented before being passed along.
 
 #### State Synchronization Layer
 
@@ -155,37 +161,18 @@ chunks and channel updates.
 
 The serialized form of a chunk consists of a protocol header (todo:
 define this), the identifier, a list of dependency identifiers, and
-the opaque content.  In order to allow chunks to be sent reliably as
-IP datagrams, we further require that the serialized form is less than
-the 1500 byte Ethernet maximum transmission unit, or MTU, minus IP and
-UDP header sizes, etc.  Another advantage of this relatively small
-size is that it gives the application maximum flexibility for
-prioritizing and multiplexing data for multiple channels over a single
-connection.
-
-Content exceeding the size limit must be fragmented into several
-chunks bound by a chain of dependencies.  Additionally, if an
-application needs to send a chunk which depends on more chunks than
-can be declared in a single datagram, it may fragment the dependency
-list into a set of empty chunks which only depend on other chunks and
-declare the original chunk to depend on that set, repeating as
-necessary.
+the opaque content.  Note, however, that the actual form on the wire may differ due to fragmentation (e.g. each fragment will include a copy of the chunk identifier).  The identifier of a chunk is calculated as the 256-bit cryptographic hash of its content and dependency identifiers.
 
 A channel update consists of a channel identifier and the identifier
 of the chunk to which it should point, or zero if the channel should
 be deleted.  It also includes a sequence number, ensuring that
 subscribers are not confused by out-of-order packet delivery, which
-might otherwise cause new content to be overwritten by old content.  The final assembled channel update is then signed with an asymmetric key.
+might otherwise cause new content to be overwritten by old content.  The final assembled channel update is then signed with an asymmetric key, allowing but subscribers and any intermediate nodes to verify and authenticate the published content.
 
 A publisher may either publish a new channel or update an existing one
 by first sending any new chunks not already known by the receiver and
 then sending a channel update to point it to the chunk representing
-the "root" of the content to be published.  No chunk may depend on itself directly or indirectly; All chunks participating in such a cycle should be ignored and discarded by the subscriber and any intermediaries.
-
-Identifiers are encoded as a sequence of up to 32 octets (bytes).  Before comparison, identifiers are effectively padded to 256 bits (32 bytes) by appending zero bytes on the end.  This way, identifier in a single chunk can all share a _size_ field, idSizeInBytes - located in the chunk header.  The publisher may generate successive identifiers in whatever way it
-choses (e.g. incrementing, random, or checksum), provided no distinct
-chunks are assigned the same identifier.  Subscribers should not rely
-on the publisher using any specific strategy.  Comparisons between identifiers are not guaranteed to be constant-time, so an implementer should never rely on identifiers remaining secret (even if they’re never sent across the wire).  Doing so would allow timing attacks.
+the "root" of the content to be published.  No chunk may depend on itself directly or indirectly; all chunks participating in such a cycle should be ignored and discarded by the subscriber and any intermediaries.
 
 ##### Subscriber Protocol
 
@@ -213,6 +200,8 @@ reconnecting subscribers to sync very quickly in cases where the
 published content has not diverged much from its last known value --
 the publisher need only send chunks which have not been acknowledged
 explicitly or implicitly.
+
+The fragmentation layer may augment negative acknowledgements with a compressed representation of the fragments already received for each NACKed chunk so that the publisher need only send unreceived chunks.
 
 ##### Relay Nodes
 
