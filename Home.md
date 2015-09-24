@@ -279,7 +279,7 @@ that a trusted authentication service has authorized the client as
 specified in the message.
 
 (todo: specify permission and quota format, including interval of
-validity, etc.)
+validity, relay nodes permitted to accept it, etc.)
 
 #### State Encryption/Decryption Layer
 
