@@ -193,8 +193,8 @@ intermediaries.
 
 Identifiers are encoded as a sequence of up to 32 octets (bytes).
 Before comparison, identifiers are effectively padded to 256 bits (32
-bytes) by appending zero bytes on the end.  This way, identifier in a
-single chunk can all share a _size_ field, idSizeInBytes - located in
+bytes) by appending zero bytes on the end.  This way, all identifiers in a
+single chunk can share a _size_ field, idSizeInBytes - located in
 the chunk header.  The publisher may generate successive identifiers
 in whatever way it choses (e.g. incrementing, random, or checksum),
 provided no distinct chunks are assigned the same identifier.
